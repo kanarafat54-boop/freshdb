@@ -1,0 +1,17 @@
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local database state
+.pgdata/
+postgres-data/
+*.dump
+*.backup
+
+# Tooling
+.DS_Store
+.vscode/
+.idea/
