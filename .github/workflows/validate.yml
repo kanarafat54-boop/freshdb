@@ -1,0 +1,39 @@
+name: FreshDB Foundation Validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-compose:
+    name: Validate isolated reference environment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare disposable environment file
+        run: cp .env.example .env
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Start isolated PostgreSQL reference service
+        run: docker compose up -d --wait postgres
+
+      - name: Verify PostgreSQL readiness
+        run: docker compose exec -T postgres pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+        env:
+          POSTGRES_USER: freshdb_dev
+          POSTGRES_DB: freshdb_dev
+
+      - name: Verify database accepts a simple query
+        run: docker compose exec -T postgres psql -U freshdb_dev -d freshdb_dev -v ON_ERROR_STOP=1 -c 'SELECT 1 AS freshdb_reference_check;'
+
+      - name: Stop disposable service
+        if: always()
+        run: docker compose down -v
