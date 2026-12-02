@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: freshdb-postgres-dev
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-freshdb_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-freshdb_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-54329}:5432"
+    volumes:
+      - freshdb_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-freshdb_dev} -d ${POSTGRES_DB:-freshdb_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  freshdb_pgdata:

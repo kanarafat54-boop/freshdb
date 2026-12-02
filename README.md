@@ -1,2 +1,52 @@
-# freshdb
-Fresh Tech's independent PostgreSQL development foundation — schema, migrations, integrity testing, backup and restore validation, and database engineering.
+# FreshDB
+
+**Fresh Tech's independent database engineering initiative.**
+
+FreshDB is intended to become a database technology designed and owned by Fresh Tech. PostgreSQL is our initial reference platform and development harness; it is not FreshDB's proprietary engine, and this repository does not claim otherwise.
+
+Our long-term research direction includes a FreshDB data model, query interface, transaction and consistency model, storage engine, indexing, security model, replication, observability, and operational tooling. Each capability must be specified, implemented, tested, and benchmarked before it is described as production-ready.
+
+## Engineering principles
+
+- **Own the design:** document FreshDB's architecture and decisions in this repository.
+- **Prove, don't claim:** publish reproducible tests, benchmarks, compatibility results, and known limitations.
+- **Safety first:** development environments are isolated; production data and credentials are out of scope.
+- **Incremental independence:** use proven open-source components as reference points while building original components deliberately.
+- **Portable by default:** support local Docker and GitHub Codespaces without requiring paid services.
+
+## Phase 0: safe engineering foundation
+
+1. Establish architecture, security, migration, and recovery documentation.
+2. Run an isolated PostgreSQL reference instance with Docker Compose.
+3. Define migration conventions and automated integrity checks.
+4. Map the existing Fresh Web Lite database only from verified, read-only evidence.
+5. Write a FreshDB engine specification before implementing engine components.
+
+## Quick start
+
+```bash
+cp .env.example .env
+docker compose up -d postgres
+docker compose ps
+```
+
+The local reference database listens on `localhost:54329`. The default development credentials in `.env.example` are for disposable local use only. Change them for any shared environment. Never use production credentials here.
+
+Stop the service with `docker compose down`. To remove the disposable local database volume as well, use `docker compose down -v` only when you intentionally want to erase local development data.
+
+## Repository map
+
+- `docs/` — architecture, security, migration and recovery decisions.
+- `database/migrations/` — versioned SQL changes for the isolated reference database.
+- `database/seeds/` — synthetic development data only.
+- `database/tests/` — schema and integrity checks.
+- `engine/` — future FreshDB engine specifications and implementations.
+- `scripts/` — repeatable local engineering utilities.
+
+## Current status
+
+FreshDB is in Phase 0. No independent database engine exists yet. No Fresh Web Lite production database has been modified or connected to this repository.
+
+## Direction
+
+**FreshDB: designed by Fresh Tech, built with evidence, evolved toward independence.**
