@@ -6,9 +6,10 @@ This register records how existing connected services are used and where their l
 
 | Tool | FreshDB role | Current evidence / limitation |
 |---|---|---|
-| GitHub | Private source of truth, issues, PRs, code review, CI | `kanarafat54-boop/freshdb` exists; Phase 0 work is in draft PR #1. |
+| GitHub | Source of truth, issues, PRs, code review and CI | `kanarafat54-boop/freshdb` exists. Phase 0 foundation PR #1 and stabilization PR #2 remain draft; run #3 passed both Compose validation and PostgreSQL smoke-test jobs. |
+| Vercel | Git-linked previews and future FreshDB engineering-site deployments | Project `freshdb` is linked to this repository in the Hobby team; production branch is `main`. No deployment existed at project creation. The WP02 branch adds a static engineering status page to validate preview deployment. |
 | GitHub Codespaces | Browser-based development workspace | Devcontainer definition added; it has not yet been launched or runtime-tested. |
-| Docker Compose | Reproducible local reference database | Configuration committed; container startup has not yet been tested. |
+| Docker Compose | Reproducible local reference database | PostgreSQL 17 configuration, startup, readiness, SQL smoke test and disposable cleanup passed in GitHub Actions run #3. |
 | Neon | Isolated PostgreSQL experiments and branch-based test environments | Existing project `spring-queen-60246255` has one default `production` branch, unprotected, containing Neon Auth tables. Do not repurpose or mutate it. Create a clearly named isolated development project/branch only after cost and isolation are understood. |
 | Supabase | Read-only source-system inventory and comparison | Production project `fwbbyowalnfckpmbutcz` remains unchanged. Latest connector read showed migration history through `20261201160058`; extensions inventory is available for compatibility mapping. |
 | Hugging Face Hub | Discover datasets, models, and research spaces; later remote evaluation if useful | Initial broad database-benchmark search returned low-relevance/low-activity datasets; no candidate adopted. Search results are discovery leads, not validation. |
