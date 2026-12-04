@@ -33,11 +33,11 @@ jobs:
       - name: Validate Compose configuration
         run: docker compose config --quiet
 
-      - name: Run migration runner unit tests
+      - name: Run Python unit tests
         run: python3 -m unittest discover -s tests -v
 
   postgres-smoke:
-    name: PostgreSQL reference and migration smoke test
+    name: PostgreSQL migration and backup/restore verification
     runs-on: ubuntu-24.04
     needs: validate-compose
     timeout-minutes: 10
@@ -53,6 +53,18 @@ jobs:
           docker --version
           docker compose version
           docker info
+
+      - name: Install PostgreSQL 17 client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates gnupg
+          sudo install -d /usr/share/postgresql-common/pgdg
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --batch --yes --dearmor -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo ${VERSION_CODENAME})-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17
+          pg_dump --version
+          pg_restore --version
 
       - name: Start isolated PostgreSQL reference service
         run: docker compose up -d --wait postgres
@@ -77,6 +89,20 @@ jobs:
           set +a
           python3 scripts/migrate.py --check
           docker compose exec -T postgres psql -U freshdb_dev -d freshdb_dev -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF to_regclass('freshdb_reference.migration_probe') IS NULL THEN RAISE EXCEPTION 'reference migration was not applied'; END IF; END \$\$;"
+
+      - name: Create checksum-verified reference backup
+        run: |
+          set -a
+          . ./.env
+          set +a
+          python3 scripts/backup.py --output-dir /tmp/freshdb-backups
+
+      - name: Restore backup into isolated temporary database
+        run: |
+          set -a
+          . ./.env
+          set +a
+          python3 scripts/restore_verify.py --archive /tmp/freshdb-backups/freshdb_reference.dump --manifest /tmp/freshdb-backups/freshdb_reference.dump.json --target-db freshdb_restore_verify
 
       - name: Stop disposable service
         if: always()
