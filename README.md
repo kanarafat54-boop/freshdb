@@ -22,30 +22,37 @@ Our long-term research direction includes a FreshDB data model, query interface,
 4. Map the existing Fresh Web Lite database only from verified, read-only evidence.
 5. Write a FreshDB engine specification before implementing engine components.
 
-## Quick start
+## First independent engine experiment
 
-```bash
-cp .env.example .env
-docker compose up -d postgres
-docker compose ps
-```
+The experimental native storage prototype is in engine/prototype/. It writes its own checksummed append-only database file and can replay records after reopening. It is an early correctness experiment, not a production engine and not a PostgreSQL replacement. See docs/engine-prototype-v0.1.md for the file format, recovery rules, tests, and limitations.
 
-The local reference database listens on `localhost:54329`. The default development credentials in `.env.example` are for disposable local use only. Change them for any shared environment. Never use production credentials here.
+## Quick start: reference PostgreSQL environment
 
-Stop the service with `docker compose down`. To remove the disposable local database volume as well, use `docker compose down -v` only when you intentionally want to erase local development data.
+    cp .env.example .env
+    docker compose up -d postgres
+    docker compose ps
+
+The local reference database listens on localhost:54329. The default development credentials in .env.example are for disposable local use only. Change them for any shared environment. Never use production credentials here.
+
+Stop the service with docker compose down. To remove the disposable local database volume as well, use docker compose down -v only when you intentionally want to erase local development data.
+
+## Run the native prototype tests
+
+    python3 -m unittest discover -s tests -v
 
 ## Repository map
 
-- `docs/` — architecture, security, migration and recovery decisions.
-- `database/migrations/` — versioned SQL changes for the isolated reference database.
-- `database/seeds/` — synthetic development data only.
-- `database/tests/` — schema and integrity checks.
-- `engine/` — future FreshDB engine specifications and implementations.
-- `scripts/` — repeatable local engineering utilities.
+- docs/ — architecture, security, migration and recovery decisions.
+- database/migrations/ — versioned SQL changes for the isolated reference database.
+- database/seeds/ — synthetic development data only.
+- database/tests/ — schema and integrity checks.
+- engine/prototype/ — independent experimental storage implementation.
+- engine/ — future FreshDB engine specifications and implementations.
+- scripts/ — repeatable local engineering utilities.
 
 ## Current status
 
-FreshDB is in Phase 0. No independent database engine exists yet. No Fresh Web Lite production database has been modified or connected to this repository.
+FreshDB has a validated PostgreSQL reference workflow and an experimental independent append-only storage prototype. The prototype is not production-ready and does not yet implement transactions, SQL, indexes, or a database server. No Fresh Web Lite production database has been modified or connected to this repository.
 
 ## Direction
 
